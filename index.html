@@ -17,6 +17,9 @@
     .error-msg { background-color: #fed7d7; color: #9b2c2c; }
     .success-msg { background-color: #c6f6d5; color: #22543d; }
   </style>
+  
+  <!-- NEW ULTRA-RELIABLE SUPABASE LOADER CORE -->
+  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
 
@@ -24,7 +27,6 @@
   <h2 id="formTitle">SCIBA Member Login</h2>
   <div id="statusBox" class="status-msg"></div>
 
-  <!-- Fields are now raw inputs to bypass the browser page reload block -->
   <input type="email" id="email" placeholder="Enter Email" required>
   <input type="password" id="password" placeholder="Enter Password" required>
   <button id="submitBtn">Log In</button>
@@ -35,25 +37,19 @@
   </div>
 </div>
 
-<script type="module">
-  import { createClient } from 'https://esm.sh'
-
-  
-  // ====== REPLACE FROM HERE ======
-  const SUPABASE_URL = 'https://belixcfoqnuzecpjukuu.supabase.co'
+<script>
+  // This uses the newly loaded unblocked window client structure
+  const SUPABASE_URL = 'https://supabase.co'
   const SUPABASE_ANON_KEY = 'sb_publishable_FkZ5rPHp3xGvRUFPbpmfAw_G3e0axz5'
   
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
-      flowType: 'implicit',
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true
     }
-  })
-  //
+  });
 
-  
   let isSignUpMode = false;
   const formTitle = document.getElementById('formTitle');
   const submitBtn = document.getElementById('submitBtn');
@@ -84,7 +80,6 @@
     }
   });
 
-  // Attached straight to the button click to guarantee transmission
   submitBtn.addEventListener('click', async () => {
     statusBox.style.display = "none";
     const email = document.getElementById('email').value;
@@ -116,4 +111,5 @@
 
 </body>
 </html>
+
 
