@@ -17,7 +17,8 @@
     .error-msg { background-color: #fed7d7; color: #9b2c2c; }
     .success-msg { background-color: #c6f6d5; color: #22543d; }
   </style>
-  <!-- Secure Supabase Core Script Mirror -->
+  
+  <!-- Global unblocked library layer mirror -->
   <script src="https://jsdelivr.net"></script>
 </head>
 <body>
@@ -37,11 +38,10 @@
 </div>
 
 <script>
-  // Clean connection profile pointing directly to your active project database
-  const SUPABASE_URL = 'https://supabase.co';
+  const SUPABASE_URL = 'https://belixcfoqnuzecpjukuu.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_FkZ5rPHp3xGvRUFPbpmfAw_G3e0axz5';
   
-  // Naming adjusted to supabaseClient to prevent browser initialization crashes
+  // FIX: Explicitly utilizes the global window context layer to prevent initialization reference flags
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
       persistSession: true,
@@ -91,7 +91,6 @@
     }
 
     if (isSignUpMode) {
-      // Processes the account registration securely via your updated database client
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) {
         showMessage("Registration failed: " + error.message, true);
@@ -99,13 +98,11 @@
         showMessage("Account created! Select 'Log In' below to access your profile.", false);
       }
     } else {
-      // Processes the standard user login authorization command
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) {
         showMessage("Login failed: " + error.message, true);
       } else {
         showMessage("Login successful! Redirecting...", false);
-        // Clean breakout redirect forwarding your browsers straight to your hidden dashboard page
         window.location.href = "https://google.com";
       }
     }
