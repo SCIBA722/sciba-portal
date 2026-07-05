@@ -24,11 +24,11 @@
   <h2 id="formTitle">SCIBA Member Login</h2>
   <div id="statusBox" class="status-msg"></div>
 
-  <form id="authForm">
-    <input type="email" id="email" placeholder="Enter Email" required>
-    <input type="password" id="password" placeholder="Enter Password" required>
-    <button type="submit" id="submitBtn">Log In</button>
-  </form>
+  <!-- Fields are now raw inputs to bypass the browser page reload block -->
+  <input type="email" id="email" placeholder="Enter Email" required>
+  <input type="password" id="password" placeholder="Enter Password" required>
+  <button id="submitBtn">Log In</button>
+
   <div class="toggle-link">
     <span id="toggleText">Need an account?</span> 
     <a href="#" id="toggleBtn">Register Here</a>
@@ -38,20 +38,16 @@
 <script type="module">
   import { createClient } from 'https://esm.sh'
 
-  // Connected to your verified Supabase project domain with standard straight quotes
-   // NEW STABLE CONNECTION BLOCK:
-   // ====== REPLACE FROM HERE ======
-  const SUPABASE_URL = 'https://supabase.co'
+  const SUPABASE_URL = 'https://belixcfoqnuzecpjukuu.supabase.co'
   const SUPABASE_ANON_KEY = 'sb_publishable_FkZ5rPHp3xGvRUFPbpmfAw_G3e0axz5'
   
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
-      persistSession: false, // Prevents GitHub cross-site cookie blocking
+      persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false
     }
   })
-  // ====== TO HERE ======
 
   let isSignUpMode = false;
   const formTitle = document.getElementById('formTitle');
@@ -83,11 +79,16 @@
     }
   });
 
-  document.getElementById('authForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  // Attached straight to the button click to guarantee transmission
+  submitBtn.addEventListener('click', async () => {
     statusBox.style.display = "none";
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
+
+    if (!email || !password) {
+      showMessage("Please fill in all fields.", true);
+      return;
+    }
 
     if (isSignUpMode) {
       const { data, error } = await supabase.auth.signUp({ email, password });
@@ -102,7 +103,6 @@
         showMessage("Login failed: " + error.message, true);
       } else {
         showMessage("Login successful! Redirecting...", false);
-        // Opens your exact hidden page address
         window.location.href = "https://google.com";
       }
     }
@@ -111,3 +111,4 @@
 
 </body>
 </html>
+
