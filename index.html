@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCIBA Member Portal</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f7fafc; margin: 0; padding: 40px 20px; display: flex; justify-content: center; }
+    .auth-container { background: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 360px; border: 1px solid #e2e8f0; text-align: center; }
+    h2 { color: #1a365d; font-size: 22px; margin-bottom: 24px; margin-top: 0; }
+    input { width: 100%; padding: 12px; margin-bottom: 16px; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+    button { width: 100%; padding: 12px; background-color: #1a365d; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px; margin-bottom: 16px; }
+    button:hover { background-color: #2a4365; }
+    .toggle-link { font-size: 13px; color: #4a5568; }
+    .toggle-link a { color: #3182ce; text-decoration: none; font-weight: bold; }
+    .status-msg { font-size: 14px; font-weight: bold; margin-bottom: 16px; padding: 10px; border-radius: 4px; display: none; }
+    .error-msg { background-color: #fed7d7; color: #9b2c2c; }
+    .success-msg { background-color: #c6f6d5; color: #22543d; }
+  </style>
+</head>
+<body>
+
+<div class="auth-container">
+  <h2 id="formTitle">SCIBA Member Login</h2>
+  <div id="statusBox" class="status-msg"></div>
+
+  <form id="authForm">
+    <input type="email" id="email" placeholder="Enter Email" required>
+    <input type="password" id="password" placeholder="Enter Password" required>
+    <button type="submit" id="submitBtn">Log In</button>
+  </form>
+  <div class="toggle-link">
+    <span id="toggleText">Need an account?</span> 
+    <a href="#" id="toggleBtn">Register Here</a>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh'
+
+  // Connected to your verified Supabase project domain with standard straight quotes
+  const SUPABASE_URL = 'https://supabase.co'
+  const SUPABASE_ANON_KEY = 'sb_publishable_FkZ5rPHp3xGvRUFPbpmfAw_G3e0axz5'
+  
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+  let isSignUpMode = false;
+  const formTitle = document.getElementById('formTitle');
+  const submitBtn = document.getElementById('submitBtn');
+  const toggleText = document.getElementById('toggleText');
+  const toggleBtn = document.getElementById('toggleBtn');
+  const statusBox = document.getElementById('statusBox');
+
+  function showMessage(text, isError) {
+    statusBox.innerText = text;
+    statusBox.style.display = "block";
+    statusBox.className = isError ? "status-msg error-msg" : "status-msg success-msg";
+  }
+
+  toggleBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    statusBox.style.display = "none";
+    isSignUpMode = !isSignUpMode;
+    if (isSignUpMode) {
+      formTitle.innerText = "Create Member Account";
+      submitBtn.innerText = "Register";
+      toggleText.innerText = "Already have an account?";
+      toggleBtn.innerText = "Log In";
+    } else {
+      formTitle.innerText = "SCIBA Member Login";
+      submitBtn.innerText = "Log In";
+      toggleText.innerText = "Need an account?";
+      toggleBtn.innerText = "Register Here";
+    }
+  });
+
+  document.getElementById('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    statusBox.style.display = "none";
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    if (isSignUpMode) {
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        showMessage("Registration failed: " + error.message, true);
+      } else {
+        showMessage("Account created! Select 'Log In' below to access your profile.", false);
+      }
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        showMessage("Login failed: " + error.message, true);
+      } else {
+        showMessage("Login successful! Redirecting...", false);
+        // Opens your exact hidden page address
+        window.location.href = "https://google.com";
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
