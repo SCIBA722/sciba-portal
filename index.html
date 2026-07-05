@@ -40,17 +40,18 @@
 
   // Connected to your verified Supabase project domain with standard straight quotes
    // NEW STABLE CONNECTION BLOCK:
+   // ====== REPLACE FROM HERE ======
   const SUPABASE_URL = 'https://supabase.co'
   const SUPABASE_ANON_KEY = 'sb_publishable_FkZ5rPHp3xGvRUFPbpmfAw_G3e0axz5'
   
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
-      flowType: 'implicit',
-      persistSession: true,
-      autoRefreshToken: true
+      persistSession: false, // Prevents GitHub cross-site cookie blocking
+      autoRefreshToken: false,
+      detectSessionInUrl: false
     }
   })
-
+  // ====== TO HERE ======
 
   let isSignUpMode = false;
   const formTitle = document.getElementById('formTitle');
